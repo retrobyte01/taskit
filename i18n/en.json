@@ -1,0 +1,61 @@
+{
+  "app.name": "Taskit",
+  "bar.tooltipEmpty": "Taskit · No pending tasks",
+  "bar.tooltipPending": {
+    "one": "Taskit · %1 pending task",
+    "other": "Taskit · %1 pending tasks"
+  },
+  "bar.tooltipPendingOverdue": {
+    "one": "Taskit · %1 pending · %2 overdue",
+    "other": "Taskit · %1 pending · %2 overdue"
+  },
+  "meta.allCaughtUp": "All caught up",
+  "meta.pendingCount": {
+    "one": "%1 pending",
+    "other": "%1 pending"
+  },
+  "meta.overdueCount": {
+    "one": "%1 overdue",
+    "other": "%1 overdue"
+  },
+  "meta.completedCount": {
+    "one": "%1 done",
+    "other": "%1 done"
+  },
+  "action.new": "New",
+  "action.newCategory": "New category",
+  "action.add": "Add task",
+  "action.save": "Save",
+  "action.cancel": "Cancel",
+  "action.edit": "Edit task",
+  "action.delete": "Delete task",
+  "action.clearDone": "Clear done",
+  "action.toggleTask": "Toggle task completion",
+  "filter.all": "All",
+  "section.active": "Tasks",
+  "section.completed": "Completed",
+  "composer.newTitle": "New task",
+  "composer.editTitle": "Edit task",
+  "composer.titlePlaceholder": "What needs to be done?",
+  "composer.categoryLabel": "Category",
+  "composer.categoryPlaceholder": "Type category...",
+  "composer.deadlineLabel": "Deadline",
+  "composer.deadlinePlaceholder": "YYYY-MM-DD or YYYY-MM-DD HH:MM",
+  "composer.deadlineInvalid": "Use YYYY-MM-DD or YYYY-MM-DD HH:MM",
+  "preset.none": "None",
+  "preset.today": "Today",
+  "preset.tomorrow": "Tomorrow",
+  "preset.in3Days": "+3d",
+  "preset.nextWeek": "+1w",
+  "deadline.overdue": "Overdue · %1",
+  "deadline.today": "Today",
+  "deadline.todayTime": "Today %1",
+  "deadline.tomorrow": "Tomorrow",
+  "deadline.tomorrowTime": "Tomorrow %1",
+  "empty.all": "No tasks yet. Press N or click New to add one.",
+  "empty.category": "No tasks in %1.",
+  "hint.shortcuts": "N new · Space tick · E edit · X delete · ←/→ filter",
+  "category.general": "General",
+  "category.work": "Work",
+  "category.personal": "Personal"
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "dih.taskit",
+  "name": "Taskit",
+  "version": "1.0.0",
+  "author": "dih",
+  "description": "Tasks with categories, deadlines, and completion tracking",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Taskit",
+    "description": "Tasks with categories, deadlines, and completion tracking",
+    "category": "Productivity",
+    "allowMultiple": false,
+    "defaultSection": "left"
+  }
+}

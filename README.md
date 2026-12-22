@@ -2,6 +2,8 @@
 
 An Omarchy shell bar-widget plugin for managing tasks with categories, deadlines, and completion tracking.
 
+![Taskit preview](preview.png)
+
 ## Features
 
 - Add, edit, tick/untick, delete, and clear completed tasks right from the bar.
@@ -10,6 +12,10 @@ An Omarchy shell bar-widget plugin for managing tasks with categories, deadlines
 - Automatic sorting (overdue and earliest deadlines first, completed tasks below) and bar indicator count (turns urgent color when tasks are overdue).
 - Live file-backed persistence at `~/.local/state/omarchy/taskit/tasks.json` (cross-monitor sync).
 - Translation-ready (`i18n/en.json`), follows Omarchy themes and animations, and sanitizes text sinks.
+
+## Dependencies
+
+No external dependencies beyond Omarchy and Quickshell. Task persistence uses `Quickshell.Io` (`FileView`) and invokes `mkdir -p` (argv array, no shell interpolation) to ensure `~/.local/state/omarchy/taskit/` exists.
 
 ## Install
 
@@ -25,7 +31,7 @@ omarchy bar move dih.taskit --section left --after omarchy.workspaces
 
 ## Optional Hotkey
 
-Add a binding in `~/.config/hypr/bindings.lua` (check first with `omarchy menu keybindings --print` that your chosen key is free):
+This plugin does not modify your Hyprland or Omarchy config automatically. To add a toggle hotkey, add a binding to `~/.config/hypr/bindings.lua` (check first with `omarchy menu keybindings --print` that your chosen key is free):
 
 ```lua
 o.bind("SUPER + D", "Taskit", { panel = "dih.taskit" })
@@ -48,6 +54,14 @@ Then run `hyprctl reload && hyprctl configerrors`.
   - `Shift+C` — Clear completed tasks
   - `Esc` — Close composer or panel
 
+## Removal
+
+```bash
+omarchy plugin remove dih.taskit
+```
+
+If you added the optional hotkey, remove the `o.bind("SUPER + D", ...)` line from `~/.config/hypr/bindings.lua` and run `hyprctl reload`. Saved tasks remain in `~/.local/state/omarchy/taskit/tasks.json` until you delete that directory manually (`rm -rf ~/.local/state/omarchy/taskit`).
+
 ## Development & Tests
 
 ```bash
@@ -55,3 +69,7 @@ omarchy plugin validate ~/.config/omarchy/plugins/dih.taskit
 node ~/.config/omarchy/plugins/dih.taskit/tests/test_model.mjs
 omarchy agent look plugin ~/.config/omarchy/plugins/dih.taskit
 ```
+
+## License
+
+[MIT License](LICENSE)

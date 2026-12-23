@@ -172,9 +172,22 @@ const strings = {
   assert.ok(panelQml.includes("meta: Model.neutralizeMarkup(root.heroMetaText)"));
   assert.ok(panelQml.includes("detail: Model.neutralizeMarkup(root.heroDetailText)"));
 
-  // Verify onLoadFailed never overwrites unreadable task files
+  // Verify onLoadFailed never overwrites unreadable task files and writes stay blocked until loaded
+  assert.equal(Model.isValidTasksJson(""), true);
+  assert.equal(Model.isValidTasksJson("[]"), true);
+  assert.equal(Model.isValidTasksJson('{"version":1,"tasks":[]}'), true);
+  assert.equal(Model.isValidTasksJson("{bad json"), false);
+  assert.equal(Model.isValidTasksJson('{"unexpected":true}'), false);
+  assert.equal(Model.isValidTasksJson("x".repeat(Model.MAX_JSON_BYTES + 10)), false);
+
+  assert.ok(panelQml.includes("property bool storageLoaded: false"));
+  assert.ok(panelQml.includes("property bool storageWriteBlocked: true"));
+  assert.ok(panelQml.includes("readonly property bool canWriteStorage: root.storageReady && root.storageLoaded && !root.storageWriteBlocked"));
+  assert.ok(panelQml.includes("if (!root.canWriteStorage)"));
+  assert.ok(panelQml.includes("if (!Model.isValidTasksJson(raw))"));
   assert.ok(panelQml.includes("error === FileViewError.FileNotFound"));
-  assert.ok(panelQml.includes("root.storageReady && !root.storageWriteBlocked"));
+  const fileChangedBlock = panelQml.match(/onFileChanged:\s*\{[\s\S]*?\n\s*\}/);
+  assert.ok(fileChangedBlock && fileChangedBlock[0].includes("root.storageLoaded = false"), "onFileChanged must block writes during reload");
   const loadFailedBlock = panelQml.match(/onLoadFailed:\s*function\(error\)\s*\{[\s\S]*?\n\s*\}/);
   assert.ok(loadFailedBlock, "onLoadFailed handler must accept error parameter");
   assert.ok(!loadFailedBlock[0].includes("setText("), "onLoadFailed must not write to tasksFile");

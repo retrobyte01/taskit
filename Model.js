@@ -208,6 +208,22 @@ function sanitizeTask(raw, fallbackNowMs) {
   };
 }
 
+function isValidTasksJson(rawText) {
+  if (typeof rawText !== "string") return false;
+  if (rawText.length > MAX_JSON_BYTES) return false;
+  if (rawText.trim() === "") return true;
+
+  var parsed;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch (e) {
+    return false;
+  }
+
+  return Array.isArray(parsed)
+    || (parsed !== null && typeof parsed === "object" && Array.isArray(parsed.tasks));
+}
+
 function parseTasksJson(rawText, nowMs) {
   if (typeof rawText !== "string" || rawText.length === 0) return [];
   if (rawText.length > MAX_JSON_BYTES) return [];

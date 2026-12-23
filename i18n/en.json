@@ -42,6 +42,7 @@
   "composer.deadlineLabel": "Deadline",
   "composer.deadlinePlaceholder": "YYYY-MM-DD or YYYY-MM-DD HH:MM",
   "composer.deadlineInvalid": "Use YYYY-MM-DD or YYYY-MM-DD HH:MM",
+  "composer.storageUnavailable": "Task storage is still loading or unreadable; not saved.",
   "preset.none": "None",
   "preset.today": "Today",
   "preset.tomorrow": "Tomorrow",

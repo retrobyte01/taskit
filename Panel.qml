@@ -34,7 +34,9 @@ Panel {
   readonly property string tasksFilePath: stateDir + "/tasks.json"
 
   property bool storageReady: false
-  property bool storageWriteBlocked: false
+  property bool storageLoaded: false
+  property bool storageWriteBlocked: true
+  readonly property bool canWriteStorage: root.storageReady && root.storageLoaded && !root.storageWriteBlocked
   property string lastSerializedText: ""
   property date nowDate: new Date()
 
@@ -153,19 +155,29 @@ Panel {
   }
 
   function persistTasks(nextTasks) {
+    if (!root.canWriteStorage) {
+      console.warn("dih.taskit: refusing to save before tasks file is loaded and readable:", root.tasksFilePath)
+      return false
+    }
     root.nowDate = new Date()
     root.tasks = nextTasks
     clampSelection()
     var payload = Model.serializeTasks(nextTasks)
-    if (root.storageReady && !root.storageWriteBlocked) {
-      root.lastSerializedText = payload
-      tasksFile.setText(payload)
-    }
+    root.lastSerializedText = payload
+    tasksFile.setText(payload)
+    return true
   }
 
   function loadTasksFromText(raw) {
-    if (typeof raw !== "string") return
-    if (raw === root.lastSerializedText && root.tasks.length > 0) return
+    if (!Model.isValidTasksJson(raw)) {
+      root.storageLoaded = false
+      root.storageWriteBlocked = true
+      console.warn("dih.taskit: refusing to overwrite invalid or oversized tasks file:", root.tasksFilePath)
+      return
+    }
+    root.storageLoaded = true
+    root.storageWriteBlocked = false
+    if (raw === root.lastSerializedText) return
     root.lastSerializedText = raw
     root.tasks = Model.parseTasksJson(raw, Date.now())
     clampSelection()
@@ -251,7 +263,10 @@ Panel {
       return
     }
 
-    persistTasks(result.tasks)
+    if (!persistTasks(result.tasks)) {
+      root.composerError = strings.t("composer.storageUnavailable")
+      return
+    }
     if (root.selectedCategory !== "__all__" && result.task && result.task.category !== root.selectedCategory) {
       root.selectedCategory = "__all__"
     }
@@ -319,8 +334,13 @@ Panel {
     command: ["mkdir", "-p", root.stateDir]
     onExited: function(exitCode) {
       if (exitCode === 0) {
+        // Keep writes blocked until the initial FileView read finishes with
+        // onLoaded (valid data) or onLoadFailed(FileViewError.FileNotFound).
+        root.storageLoaded = false
+        root.storageWriteBlocked = true
         root.storageReady = true
       } else {
+        root.storageLoaded = false
         root.storageWriteBlocked = true
         console.warn("dih.taskit: failed to prepare state directory (exit " + exitCode + "):", root.stateDir)
       }
@@ -339,20 +359,25 @@ Panel {
     printErrors: false
     onLoaded: {
       if (!root.storageReady) return
-      root.storageWriteBlocked = false
       root.loadTasksFromText(text())
     }
-    onFileChanged: if (root.storageReady) tasksFile.reload()
+    onFileChanged: {
+      if (!root.storageReady) return
+      root.storageLoaded = false
+      tasksFile.reload()
+    }
     onLoadFailed: function(error) {
       if (!root.storageReady) return
       if (error === FileViewError.FileNotFound) {
-        // Missing file is normal on first run: leave tasks empty and let the
-        // first explicit save create tasks.json.
+        // Missing file is confirmed: leave tasks empty and let the first
+        // explicit save create tasks.json.
+        root.storageLoaded = true
         root.storageWriteBlocked = false
         return
       }
       // Never overwrite an existing file we failed to read (permission, I/O,
       // or non-regular file errors). Keep writes disabled until a load succeeds.
+      root.storageLoaded = false
       root.storageWriteBlocked = true
       console.warn("dih.taskit: refusing to overwrite unreadable tasks file (" + FileViewError.toString(error) + "):", root.tasksFilePath)
     }
@@ -700,7 +725,9 @@ Panel {
                 placeholderText: strings.t("composer.deadlinePlaceholder")
                 onTextChanged: {
                   root.draftDeadline = text
-                  if (Model.isDeadlineInputValid(text)) root.composerError = ""
+                  if (Model.isDeadlineInputValid(text) && root.composerError === strings.t("composer.deadlineInvalid")) {
+                    root.composerError = ""
+                  }
                 }
                 Keys.onEscapePressed: root.closeComposer()
                 Keys.onReturnPressed: root.submitComposer()

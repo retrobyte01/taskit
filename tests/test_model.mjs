@@ -171,6 +171,13 @@ const strings = {
   assert.ok(panelQml.includes("tooltipText: Model.neutralizeMarkup(root.barTooltipText)"));
   assert.ok(panelQml.includes("meta: Model.neutralizeMarkup(root.heroMetaText)"));
   assert.ok(panelQml.includes("detail: Model.neutralizeMarkup(root.heroDetailText)"));
+
+  // Verify onLoadFailed never overwrites unreadable task files
+  assert.ok(panelQml.includes("error === FileViewError.FileNotFound"));
+  assert.ok(panelQml.includes("root.storageReady && !root.storageWriteBlocked"));
+  const loadFailedBlock = panelQml.match(/onLoadFailed:\s*function\(error\)\s*\{[\s\S]*?\n\s*\}/);
+  assert.ok(loadFailedBlock, "onLoadFailed handler must accept error parameter");
+  assert.ok(!loadFailedBlock[0].includes("setText("), "onLoadFailed must not write to tasksFile");
 }
 
 console.log("All Taskit model and UI safety tests passed.");

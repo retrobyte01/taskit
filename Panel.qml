@@ -34,6 +34,7 @@ Panel {
   readonly property string tasksFilePath: stateDir + "/tasks.json"
 
   property bool storageReady: false
+  property bool storageWriteBlocked: false
   property string lastSerializedText: ""
   property date nowDate: new Date()
 
@@ -156,8 +157,8 @@ Panel {
     root.tasks = nextTasks
     clampSelection()
     var payload = Model.serializeTasks(nextTasks)
-    root.lastSerializedText = payload
-    if (root.storageReady) {
+    if (root.storageReady && !root.storageWriteBlocked) {
+      root.lastSerializedText = payload
       tasksFile.setText(payload)
     }
   }
@@ -316,8 +317,13 @@ Panel {
   Process {
     id: initDirProc
     command: ["mkdir", "-p", root.stateDir]
-    onExited: {
-      root.storageReady = true
+    onExited: function(exitCode) {
+      if (exitCode === 0) {
+        root.storageReady = true
+      } else {
+        root.storageWriteBlocked = true
+        console.warn("dih.taskit: failed to prepare state directory (exit " + exitCode + "):", root.stateDir)
+      }
     }
   }
 
@@ -331,15 +337,24 @@ Panel {
     watchChanges: true
     atomicWrites: true
     printErrors: false
-    onLoaded: if (root.storageReady) root.loadTasksFromText(text())
-    onFileChanged: if (root.storageReady) tasksFile.reload()
-    onLoadFailed: {
+    onLoaded: {
       if (!root.storageReady) return
-      if (root.tasks.length === 0) {
-        var initial = Model.serializeTasks([])
-        root.lastSerializedText = initial
-        tasksFile.setText(initial)
+      root.storageWriteBlocked = false
+      root.loadTasksFromText(text())
+    }
+    onFileChanged: if (root.storageReady) tasksFile.reload()
+    onLoadFailed: function(error) {
+      if (!root.storageReady) return
+      if (error === FileViewError.FileNotFound) {
+        // Missing file is normal on first run: leave tasks empty and let the
+        // first explicit save create tasks.json.
+        root.storageWriteBlocked = false
+        return
       }
+      // Never overwrite an existing file we failed to read (permission, I/O,
+      // or non-regular file errors). Keep writes disabled until a load succeeds.
+      root.storageWriteBlocked = true
+      console.warn("dih.taskit: refusing to overwrite unreadable tasks file (" + FileViewError.toString(error) + "):", root.tasksFilePath)
     }
   }
 
